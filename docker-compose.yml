@@ -1,0 +1,37 @@
+services:
+  # Banco de dados PostgreSQL (suba só ele: docker compose up -d db)
+  db:
+    image: postgres:16-alpine
+    container_name: organizacaofinanceira-db
+    environment:
+      POSTGRES_DB: financeiro
+      POSTGRES_USER: ${DB_USUARIO:-postgres}
+      POSTGRES_PASSWORD: ${DB_SENHA:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data     # os dados sobrevivem ao reiniciar/apagar o container
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USUARIO:-postgres} -d financeiro"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # A aplicação também em container (opcional: docker compose --profile app up --build)
+  app:
+    profiles: ["app"]
+    build: .
+    container_name: organizacaofinanceira-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://db:5432/financeiro
+      DB_USUARIO: ${DB_USUARIO:-postgres}
+      DB_SENHA: ${DB_SENHA:-postgres}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
