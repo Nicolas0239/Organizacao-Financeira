@@ -26,7 +26,7 @@ jobs:
         run: mvn -B clean verify
 
       - name: Salvar o JAR gerado (Artefato)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: organizacao-financeira-jar
           path: target/*.jar
